@@ -113,13 +113,25 @@ public class UserServiceImpl implements UserService{
             throw new IllegalArgumentException("Invalid email or password");
         }
         String token=jwtUtil.generateToken(user.getEmail(), user.getRole());
+        String refreshToken=jwtUtil.generateRefreshToken(user.getEmail(),user.getRole());
+
         LoginResponseDTO response=new LoginResponseDTO();
         response.setUserId(user.getUserId());
         response.setEmail(user.getEmail());
         response.setRole(user.getRole());
         response.setToken(token);
+        response.setRefreshToken(refreshToken);
 
         return response;
     }
 
+    public String refreshAccessToken(String refreshToken){
+        if(!jwtUtil.isRefreshTokenValid(refreshToken)){
+            throw new IllegalArgumentException("Invalid or Expired refresh token");
+        }
+        String email= jwtUtil.extractEmail(refreshToken);
+        String role= jwtUtil.extractRole(refreshToken);
+
+        return jwtUtil.generateToken(email,role);
+    }
 }

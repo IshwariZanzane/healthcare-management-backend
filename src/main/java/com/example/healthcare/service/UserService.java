@@ -20,4 +20,6 @@ public interface UserService{
     void deleteUser(long userId);
 
     LoginResponseDTO login(LoginRequestDTO request);
+
+    String refreshAccessToken(String refreshToken);
 }

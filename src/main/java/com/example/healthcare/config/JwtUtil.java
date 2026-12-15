@@ -1,3 +1,4 @@
+
 package com.example.healthcare.config;
 
 import io.jsonwebtoken.Claims;
@@ -14,19 +15,45 @@ public class JwtUtil {
 
     private final SecretKey key;
     private final long expiration;
+    private final long refreshExpiration;
 
-    public JwtUtil(@Value("${jwt.secret}") String secret,
-                   @Value("${jwt.expiration}") long expiration) {
-        this.key = Keys.hmacShaKeyFor(secret.getBytes());
+    public JwtUtil(
+            @Value("${jwt.secret}") String secret,
+            @Value("${jwt.expiration}") long expiration,
+            @Value("${jwt.refresh-expiration}") long refreshExpiration) {
+
+        this.key = Keys.hmacShaKeyFor(
+                secret.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+        );
+
         this.expiration = expiration;
+        this.refreshExpiration = refreshExpiration;
     }
 
+    // Generate short-lived access token
     public String generateToken(String email, String role) {
         return Jwts.builder()
                 .subject(email)
                 .claim("role", role)
+                .claim("type", "access")
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + expiration))
+                .expiration(new Date(
+                        System.currentTimeMillis() + expiration
+                ))
+                .signWith(key)
+                .compact();
+    }
+
+    // Generate long-lived refresh token
+    public String generateRefreshToken(String email, String role) {
+        return Jwts.builder()
+                .subject(email)
+                .claim("role", role)
+                .claim("type", "refresh")
+                .issuedAt(new Date())
+                .expiration(new Date(
+                        System.currentTimeMillis() + refreshExpiration
+                ))
                 .signWith(key)
                 .compact();
     }
@@ -41,8 +68,23 @@ public class JwtUtil {
 
     public boolean isTokenValid(String token) {
         try {
-            parseClaims(token);
-            return true;
+            Claims claims = parseClaims(token);
+
+            return "access".equals(
+                    claims.get("type", String.class)
+            );
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public boolean isRefreshTokenValid(String token) {
+        try {
+            Claims claims = parseClaims(token);
+
+            return "refresh".equals(
+                    claims.get("type", String.class)
+            );
         } catch (Exception e) {
             return false;
         }

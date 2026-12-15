@@ -1,11 +1,9 @@
 package com.example.healthcare.controller;
 
-import com.example.healthcare.dto.LoginRequestDTO;
-import com.example.healthcare.dto.LoginResponseDTO;
-import com.example.healthcare.dto.UserRequestDTO;
-import com.example.healthcare.dto.UserResponseDTO;
+import com.example.healthcare.dto.*;
 import com.example.healthcare.service.UserService;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -47,5 +45,19 @@ public class UserController{
     @PostMapping("/users/login")
     public LoginResponseDTO login(@Valid @RequestBody LoginRequestDTO request){
         return userService.login(request);
+    }
+
+    @PostMapping("/users/refresh")
+    public ResponseEntity<?> refreshToken(
+            @RequestBody RefreshTokenRequestDTO request) {
+
+        String newAccessToken =
+                userService.refreshAccessToken(
+                        request.getRefreshToken()
+                );
+
+        return ResponseEntity.ok(
+                java.util.Map.of("accessToken", newAccessToken)
+        );
     }
 }
