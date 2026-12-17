@@ -40,6 +40,9 @@ public class Patient{
     @Column(name="updated_at")
     private LocalDateTime updatedAt;
 
+    @Column(name="is_Deleted", nullable = false)
+    private boolean isDeleted=false;
+
     public String getName(){
         return name;
     }
@@ -85,4 +88,19 @@ public class Patient{
     public long getPatientId(){
         return patientId;
     }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public boolean isDeleted(){return isDeleted;}
+    public void setDeleted(boolean deleted){isDeleted=deleted;}
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+
 }

@@ -18,7 +18,7 @@ public class PatientController{
     }
 
     @GetMapping("/patients")
-    public List<PatientResponseDTO> getEmployeeById(){
+    public List<PatientResponseDTO> getAllPatients(){
         return patientService.getAllPatients();
     }
 
@@ -37,7 +37,7 @@ public class PatientController{
         return patientService.updatePatient(patientId,request);
     }
 
-    @DeleteMapping("patients/{patientId}")
+    @DeleteMapping("/patients/{patientId}")
     public void deletePatient(@PathVariable long patientId){
         patientService.deletePatient(patientId);
     }

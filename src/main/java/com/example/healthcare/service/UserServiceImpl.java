@@ -130,8 +130,8 @@ public class UserServiceImpl implements UserService{
             throw new IllegalArgumentException("Invalid or Expired refresh token");
         }
         String email= jwtUtil.extractEmail(refreshToken);
-        String role= jwtUtil.extractRole(refreshToken);
-
-        return jwtUtil.generateToken(email,role);
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(()->new IllegalArgumentException("User no longer exist"));
+        return jwtUtil.generateToken(user.getEmail(), user.getRole());
     }
 }

@@ -26,17 +26,8 @@ public class DoctorServiceImpl implements DoctorService{
     public List<DoctorResponseDTO> getAllDoctors(){
         List<Doctor> doctors=doctorRepository.findAll();
 
-        return doctors.stream()
-                .map(doctor -> {DoctorResponseDTO response=new DoctorResponseDTO();
-                response.setDoctorId(doctor.getDoctorId());
-                response.setUserId(doctor.getUser().getUserId());
-                response.setName(doctor.getName());
-                response.setDepartment(doctor.getDepartment());
-                response.setSpeciality(doctor.getSpeciality());
-                response.setEducation(doctor.getEducation());
-                response.setMobileNo(doctor.getMobileNo());
-                return response;
-                }).toList();
+        return doctors.stream().map(this::toDTO).toList();
+
     }
 
     @Override
@@ -50,19 +41,7 @@ public class DoctorServiceImpl implements DoctorService{
         doctor.setSpeciality(request.getSpeciality());
         doctor.setEducation(request.getEducation());
         doctor.setMobileNo(request.getMobileNo());
-
-        Doctor savedDoctor=doctorRepository.save(doctor);
-
-        DoctorResponseDTO response=new DoctorResponseDTO();
-        response.setDoctorId(savedDoctor.getDoctorId());
-        response.setUserId(savedDoctor.getUser().getUserId());
-        response.setName(savedDoctor.getName());
-        response.setDepartment(savedDoctor.getDepartment());
-        response.setSpeciality(savedDoctor.getSpeciality());
-        response.setEducation(savedDoctor.getEducation());
-        response.setMobileNo(savedDoctor.getMobileNo());
-
-        return response;
+        return toDTO(doctorRepository.save(doctor));
     }
 
     @Override
@@ -70,16 +49,8 @@ public class DoctorServiceImpl implements DoctorService{
         Doctor doctor=doctorRepository.findById(doctorId)
                 .orElseThrow(()->new IllegalArgumentException("Doctor Doesn't Exist."));
 
-        DoctorResponseDTO response=new DoctorResponseDTO();
-        response.setDoctorId(doctor.getDoctorId());
-        response.setUserId(doctor.getUser().getUserId());
-        response.setName(doctor.getName());
-        response.setDepartment(doctor.getDepartment());
-        response.setSpeciality(doctor.getSpeciality());
-        response.setEducation(doctor.getEducation());
-        response.setMobileNo(doctor.getMobileNo());
+        return toDTO(doctor);
 
-        return response;
     }
 
     @Override
@@ -96,19 +67,7 @@ public class DoctorServiceImpl implements DoctorService{
             existingDoctor.setSpeciality(request.getSpeciality());
             existingDoctor.setEducation(request.getEducation());
             existingDoctor.setMobileNo(request.getMobileNo());
-
-            Doctor savedDoctor = doctorRepository.save(existingDoctor);
-
-            DoctorResponseDTO response = new DoctorResponseDTO();
-            response.setDoctorId(savedDoctor.getDoctorId());
-            response.setUserId(savedDoctor.getUser().getUserId());
-            response.setName(savedDoctor.getName());
-            response.setDepartment(savedDoctor.getDepartment());
-            response.setSpeciality(savedDoctor.getSpeciality());
-            response.setEducation(savedDoctor.getEducation());
-            response.setMobileNo(savedDoctor.getMobileNo());
-
-            return response;
+            return toDTO(doctorRepository.save(existingDoctor));
         }
         throw new IllegalArgumentException("Doctor Doesn't Exist");
     }
@@ -124,6 +83,18 @@ public class DoctorServiceImpl implements DoctorService{
         }
         throw new IllegalArgumentException("Doctor Doesn't Exist.");
 
+    }
+
+    private DoctorResponseDTO toDTO(Doctor doctor) {
+        DoctorResponseDTO response = new DoctorResponseDTO();
+        response.setDoctorId(doctor.getDoctorId());
+        response.setUserId(doctor.getUser().getUserId());
+        response.setName(doctor.getName());
+        response.setDepartment(doctor.getDepartment());
+        response.setSpeciality(doctor.getSpeciality());
+        response.setEducation(doctor.getEducation());
+        response.setMobileNo(doctor.getMobileNo());
+        return response;
     }
 
 

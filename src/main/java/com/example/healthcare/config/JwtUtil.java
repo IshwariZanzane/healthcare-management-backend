@@ -2,8 +2,11 @@
 package com.example.healthcare.config;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.security.Keys;
+import io.jsonwebtoken.security.SignatureException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -65,29 +68,21 @@ public class JwtUtil {
     public String extractRole(String token) {
         return parseClaims(token).get("role", String.class);
     }
-
-    public boolean isTokenValid(String token) {
-        try {
-            Claims claims = parseClaims(token);
-
-            return "access".equals(
-                    claims.get("type", String.class)
-            );
-        } catch (Exception e) {
+    private boolean isTokenOfType(String token, String expectedType){
+        try
+        {
+            Claims claims=parseClaims(token);
+            return expectedType.equals(claims.get("type",String.class));
+        }catch (ExpiredJwtException | MalformedJwtException | SignatureException e){
             return false;
         }
     }
+    public boolean isTokenValid(String token) {
+        return isTokenOfType(token,"access");
+    }
 
     public boolean isRefreshTokenValid(String token) {
-        try {
-            Claims claims = parseClaims(token);
-
-            return "refresh".equals(
-                    claims.get("type", String.class)
-            );
-        } catch (Exception e) {
-            return false;
-        }
+        return isTokenOfType(token,"refresh");
     }
 
     private Claims parseClaims(String token) {
@@ -96,5 +91,8 @@ public class JwtUtil {
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+    }
+    public Claims extractAllClaims(String token){
+        return parseClaims(token);
     }
 }

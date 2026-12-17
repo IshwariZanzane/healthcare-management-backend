@@ -1,14 +1,15 @@
 package com.example.healthcare.dto;
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 import java.time.LocalDateTime;
 
 public class AppointmentRequestDTO{
-
+    @Positive(message ="Patient id must be valid")
     private long patientId;
 
+    @Positive(message = "Doctor id must be valid")
     private long doctorId;
 
     @NotNull(message = "Start time is required.")

@@ -7,7 +7,6 @@ import com.example.healthcare.repository.PatientRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class PatientServiceImpl implements PatientService{
@@ -20,20 +19,8 @@ public class PatientServiceImpl implements PatientService{
 
     @Override
     public List<PatientResponseDTO> getAllPatients(){
-        List<Patient> patients=patientRepository.findAll();
-        return patients.stream()
-                .map(patient->{PatientResponseDTO response=new PatientResponseDTO();
-                    response.setPatientId(patient.getPatientId());
-                    response.setName(patient.getName());
-                    response.setEmail(patient.getEmail());
-                    response.setMobileNo(patient.getMobileNo());
-                    response.setAddress(patient.getAddress());
-                    response.setBirthDate(patient.getBirthDate());
-                    response.setBloodGroup(patient.getBloodGroup());
-                    response.setGender(patient.getGender());
-                return response;
-                })
-                .toList();
+        List<Patient> patients=patientRepository.findByIsDeletedFalse();
+        return patients.stream().map(this::toDTO).toList();
     }
 
     @Override
@@ -47,79 +34,55 @@ public class PatientServiceImpl implements PatientService{
         patient.setBloodGroup(request.getBloodGroup());
         patient.setBirthDate(request.getBirthDate());
         patient.setGender(request.getGender());
+        return toDTO(patientRepository.save(patient));
 
-        Patient savedPatient=patientRepository.save(patient);
-
-        PatientResponseDTO response=new PatientResponseDTO();
-        response.setPatientId(savedPatient.getPatientId());
-        response.setName(savedPatient.getName());
-        response.setEmail(savedPatient.getEmail());
-        response.setMobileNo(savedPatient.getMobileNo());
-        response.setAddress(savedPatient.getAddress());
-        response.setBloodGroup(savedPatient.getBloodGroup());
-        response.setBirthDate(savedPatient.getBirthDate());
-        response.setGender(savedPatient.getGender());
-
-        return response;
     }
 
     @Override
     public PatientResponseDTO updatePatient(long patientId, PatientRequestDTO request){
-        Optional<Patient> patient=patientRepository.findById(patientId);
-        if (patient.isPresent()) {
-            Patient existingPatient = patient.get();
-            existingPatient.setName(request.getName());
-            existingPatient.setEmail(request.getEmail());
-            existingPatient.setMobileNo(request.getMobileNo());
-            existingPatient.setAddress(request.getAddress());
-            existingPatient.setBloodGroup(request.getBloodGroup());
-            existingPatient.setBirthDate(request.getBirthDate());
-            existingPatient.setGender(request.getGender());
-
-            Patient savedPatient = patientRepository.save(existingPatient);
-
-            PatientResponseDTO response = new PatientResponseDTO();
-            response.setPatientId(savedPatient.getPatientId());
-            response.setName(savedPatient.getName());
-            response.setEmail(savedPatient.getEmail());
-            response.setMobileNo(savedPatient.getMobileNo());
-            response.setAddress(savedPatient.getAddress());
-            response.setBloodGroup(savedPatient.getBloodGroup());
-            response.setBirthDate(savedPatient.getBirthDate());
-            response.setGender(savedPatient.getGender());
-
-            return response;
-        }
-        throw new IllegalArgumentException("patient doesn't exist");
+        Patient existingPatient = patientRepository.findByPatientIdAndIsDeletedFalse(patientId)
+                .orElseThrow(() -> new IllegalArgumentException("Patient doesn't exist."));
+        existingPatient.setName(request.getName());
+        existingPatient.setEmail(request.getEmail());
+        existingPatient.setMobileNo(request.getMobileNo());
+        existingPatient.setAddress(request.getAddress());
+        existingPatient.setBloodGroup(request.getBloodGroup());
+        existingPatient.setBirthDate(request.getBirthDate());
+        existingPatient.setGender(request.getGender());
+        return toDTO(patientRepository.save(existingPatient));
     }
 
     @Override
     public void deletePatient(long patientId){
-        Optional<Patient> patient=patientRepository.findById(patientId);
-        if(patient.isPresent()){
-            Patient existingPatient=patient.get();
-            patientRepository.delete(existingPatient);
-
-            return;
-        }
-        throw new IllegalArgumentException("Patient Doesnt exist");
+        Patient patient=patientRepository.findByPatientIdAndIsDeletedFalse(patientId).
+                orElseThrow(()->new IllegalArgumentException("Patient doesn't  exist"));
+        patient.setDeleted(true);
+        patientRepository.save(patient);
     }
 
     @Override
     public PatientResponseDTO getPatientById(long patientId){
-        Patient patient=patientRepository.findById(patientId)
+        Patient patient=patientRepository.findByPatientIdAndIsDeletedFalse(patientId)
                 .orElseThrow(()->new IllegalArgumentException("Patient doesn't exist."));
 
-        PatientResponseDTO response=new PatientResponseDTO();
+        return toDTO(patient);
+
+
+    }
+    private PatientResponseDTO toDTO(Patient patient) {
+        PatientResponseDTO response = new PatientResponseDTO();
         response.setPatientId(patient.getPatientId());
         response.setName(patient.getName());
         response.setEmail(patient.getEmail());
         response.setMobileNo(patient.getMobileNo());
         response.setAddress(patient.getAddress());
-        response.setBirthDate(patient.getBirthDate());
         response.setBloodGroup(patient.getBloodGroup());
+        response.setBirthDate(patient.getBirthDate());
         response.setGender(patient.getGender());
-
+        response.setCreatedAt(patient.getCreatedAt());
+        response.setUpdatedAt(patient.getUpdatedAt());
+        response.setDeleted(patient.isDeleted());
         return response;
     }
+
 }
