@@ -4,13 +4,18 @@ import com.example.healthcare.dto.PatientRequestDTO;
 import com.example.healthcare.dto.PatientResponseDTO;
 import com.example.healthcare.entity.Patient;
 import com.example.healthcare.repository.PatientRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.time.LocalDate;
+import java.time.Period;
 
 @Service
 public class PatientServiceImpl implements PatientService{
 
+    private static final Logger log = LoggerFactory.getLogger(PatientServiceImpl.class);
     private final PatientRepository patientRepository;
 
     public PatientServiceImpl(PatientRepository patientRepository){
@@ -26,6 +31,9 @@ public class PatientServiceImpl implements PatientService{
     @Override
     public PatientResponseDTO createPatient(PatientRequestDTO request){
 
+        if(patientRepository.existsByMobileNoAndIsDeletedFalse(request.getMobileNo())){
+            throw new IllegalArgumentException("A patient with this mobile no exist");
+        }
         Patient patient=new Patient();
         patient.setName(request.getName());
         patient.setEmail(request.getEmail());
@@ -82,6 +90,7 @@ public class PatientServiceImpl implements PatientService{
         response.setCreatedAt(patient.getCreatedAt());
         response.setUpdatedAt(patient.getUpdatedAt());
         response.setDeleted(patient.isDeleted());
+        response.setAge(Period.between(patient.getBirthDate(), LocalDate.now()).getYears());
         return response;
     }
 

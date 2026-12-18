@@ -16,6 +16,7 @@ public class PatientResponseDTO{
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private boolean isDeleted;
+    private int age;
 
     public long getPatientId(){
         return patientId;
@@ -71,5 +72,6 @@ public class PatientResponseDTO{
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
     public boolean isDeleted(){return isDeleted;}
     public void setDeleted(boolean deleted){isDeleted=deleted;}
-
+    public int getAge(){return age;}
+    public void setAge(int age){this.age=age;}
 }
