@@ -94,4 +94,11 @@ public class PatientServiceImpl implements PatientService{
         return response;
     }
 
+    @Override
+    public List<PatientResponseDTO> searchPatients(String query)
+    {
+        return patientRepository.searchPatients(query)
+                .stream().map(this::toDTO).toList();
+    }
+
 }

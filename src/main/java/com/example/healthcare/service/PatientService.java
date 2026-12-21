@@ -15,4 +15,6 @@ public interface PatientService {
     PatientResponseDTO updatePatient(long patientId, PatientRequestDTO request);
 
     void deletePatient(long patientId);
+
+    List<PatientResponseDTO> searchPatients(String query);
 }

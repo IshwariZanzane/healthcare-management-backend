@@ -41,4 +41,10 @@ public class PatientController{
     public void deletePatient(@PathVariable long patientId){
         patientService.deletePatient(patientId);
     }
+
+    @GetMapping("/patients/search")
+    public List<PatientResponseDTO> searchPatients(@RequestParam String query)
+    {
+        return patientService.searchPatients(query);
+    }
 }
