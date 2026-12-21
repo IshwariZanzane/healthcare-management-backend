@@ -8,9 +8,7 @@ import com.example.healthcare.entity.User;
 import com.example.healthcare.repository.UserRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
 import com.example.healthcare.config.JwtUtil;
-
 
 import java.util.List;
 import java.util.Optional;
@@ -32,13 +30,7 @@ public class UserServiceImpl implements UserService{
     @Override
     public List<UserResponseDTO> getAllUsers(){
         List<User> users=userRepository.findAll();
-        return users.stream()
-                .map(user->{UserResponseDTO response = new UserResponseDTO();
-            response.setUserId(user.getUserId());
-            response.setEmail(user.getEmail());
-            response.setRole(user.getRole());
-            return response;
-        }).toList();
+        return users.stream().map(this::toDTO).toList();
     }
 
     @Override
@@ -46,60 +38,32 @@ public class UserServiceImpl implements UserService{
         User user=userRepository.findById(userId)
                 .orElseThrow(()->new IllegalArgumentException("User Doesn't exist"));
 
-        UserResponseDTO response=new UserResponseDTO();
-        response.setUserId(user.getUserId());
-        response.setEmail(user.getEmail());
-        response.setRole(user.getRole());
-
-        return response;
+        return toDTO(user);
     }
 
     @Override
-    public UserResponseDTO createUser(@RequestBody UserRequestDTO request){
+    public UserResponseDTO createUser(UserRequestDTO request){
         User user=new User();
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(request.getRole());
-
-        User savedUser=userRepository.save(user);
-
-        UserResponseDTO response=new UserResponseDTO();
-        response.setUserId(savedUser.getUserId());
-        response.setEmail(savedUser.getEmail());
-        response.setRole(savedUser.getRole());
-
-        return response;
+        return toDTO(userRepository.save(user));
     }
 
     @Override
-    public UserResponseDTO updateUser(long userId, @RequestBody UserRequestDTO request) {
-        Optional<User> user = userRepository.findById(userId);
-        if (user.isPresent()) {
-            User existingUser = user.get();
-            existingUser.setEmail(request.getEmail());
-            existingUser.setRole(request.getRole());
-
-            User savedUser = userRepository.save(existingUser);
-
-            UserResponseDTO response = new UserResponseDTO();
-            response.setEmail(savedUser.getEmail());
-            response.setRole(savedUser.getRole());
-
-            return response;
-        }
-        throw new IllegalArgumentException("User doesn't exist");
+    public UserResponseDTO updateUser(long userId, UserRequestDTO request) {
+        User existingUser=userRepository.findById(userId)
+                .orElseThrow(()->new IllegalArgumentException("User Doesn't exist"));
+        existingUser.setEmail(request.getEmail());
+        existingUser.setRole(request.getRole());
+        return toDTO(userRepository.save(existingUser));
     }
 
     @Override
     public void deleteUser(long userId){
-        Optional<User> user=userRepository.findById(userId);
-        if(user.isPresent()){
-            User existingUser=user.get();
-            userRepository.delete(existingUser);
-
-            return;
-        }
-        throw new IllegalArgumentException("Patient Doesnt exist");
+        User existingUser=userRepository.findById(userId)
+                .orElseThrow(()->new IllegalArgumentException("User doesn't Exist"));
+        userRepository.delete(existingUser);
     }
 
     @Override
@@ -133,5 +97,14 @@ public class UserServiceImpl implements UserService{
         User user = userRepository.findByEmail(email)
                 .orElseThrow(()->new IllegalArgumentException("User no longer exist"));
         return jwtUtil.generateToken(user.getEmail(), user.getRole());
+    }
+
+    private UserResponseDTO toDTO(User user)
+    {
+        UserResponseDTO response=new UserResponseDTO();
+        response.setUserId(user.getUserId());
+        response.setEmail(user.getEmail());
+        response.setRole(user.getRole());
+        return response;
     }
 }

@@ -32,7 +32,10 @@ public class SecurityConfig {
                 .sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth->auth
                         .requestMatchers("/users/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/users", "/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST,"/users").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT,"/users/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE,"/users/**").hasRole("ADMIN")
                         .requestMatchers("/doctors/**").hasRole("ADMIN")
                         .requestMatchers("/users/refresh").permitAll()
                         .anyRequest().authenticated()
