@@ -1,6 +1,9 @@
 package com.example.healthcare.entity;
 
 import jakarta.persistence.*;
+import java.util.List;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name="doctors")
@@ -29,6 +32,41 @@ public class Doctor{
 
     @Column(name="mobile_no")
     private String mobileNo;
+
+    @Column(name="gender")
+    private String gender;
+
+    @Column(name="license_number")
+    private String licenseNumber;
+
+    @Column(name="experience")
+    private int experience;
+
+    @Column(name="consultation_fee")
+    private double consultationFee;
+
+    @Column(name="status", nullable = false)
+    private String status="ACTIVE";
+
+    @OneToMany(mappedBy = "doctor",cascade = CascadeType.ALL,orphanRemoval = true)
+    private List<DoctorLeaveDate> leaveDates;
+
+    @Column(name="created_at")
+    private LocalDateTime createdAt;
+
+    @Column(name="updated_at")
+    private LocalDateTime updatedAt;
+
+    @PrePersist
+    protected void onCreate(){
+        createdAt=LocalDateTime.now();
+        updatedAt=LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate(){
+        updatedAt=LocalDateTime.now();
+    }
 
     public long getDoctorId(){
         return doctorId;
@@ -69,4 +107,18 @@ public class Doctor{
     public void setMobileNo(String mobileNo){
         this.mobileNo=mobileNo;
     }
+    public String getGender(){return gender;}
+    public void setGender(String gender){this.gender=gender;}
+    public String getLicenseNumber(){return licenseNumber;}
+    public void setLicenseNumber(String licenseNumber){this.licenseNumber=licenseNumber;}
+    public int getExperience(){return experience;}
+    public void setExperience(int experience){this.experience=experience;}
+    public double getConsultationFee(){return consultationFee;}
+    public void setConsultationFee(double consultationFee){this.consultationFee=consultationFee;}
+    public String getStatus(){return status;}
+    public void setStatus(String status){this.status=status;}
+    public List<DoctorLeaveDate> getLeaveDates(){return leaveDates;}
+    public void setLeaveDates(List<DoctorLeaveDate> leaveDates){this.leaveDates=leaveDates;}
+    public LocalDateTime getCreatedAt(){return createdAt;}
+    public LocalDateTime getUpdatedAt(){return updatedAt;}
 }
