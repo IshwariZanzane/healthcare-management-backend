@@ -36,7 +36,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST,"/users").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT,"/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE,"/users/**").hasRole("ADMIN")
-                        .requestMatchers("/doctors/**").hasRole("ADMIN")
+                        .requestMatchers("/doctors", "/doctors/**").hasRole("ADMIN")
                         .requestMatchers("/users/refresh").permitAll()
                         .anyRequest().authenticated()
                 )

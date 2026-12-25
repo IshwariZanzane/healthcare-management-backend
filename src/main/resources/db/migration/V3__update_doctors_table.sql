@@ -2,7 +2,7 @@ ALTER TABLE doctors
     ADD COLUMN gender VARCHAR(10),
     ADD COLUMN license_number VARCHAR(50),
     ADD COLUMN experience INT DEFAULT 0,
-    ADD COLUMN consultation_fee NUMERIC(10,2) DEFAULT 0.00,
+    ADD COLUMN consultation_fee FLOAT8 DEFAULT 0.00,
     ADD COLUMN status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
     ADD COLUMN created_at TIMESTAMP DEFAULT now(),
     ADD COLUMN updated_at TIMESTAMP;
